@@ -1,0 +1,18 @@
+{
+  "name": "Tabula Rasa - Ficha de Personagem",
+  "short_name": "Tabula Rasa",
+  "description": "Ficha de personagem interativa para o sistema de RPG Tabula Rasa. Funciona offline, salva várias fichas no aparelho.",
+  "start_url": "./ficha.html",
+  "scope": "./",
+  "id": "./ficha.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

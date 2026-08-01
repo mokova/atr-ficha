@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tabula Rasa — Ficha de Personagem</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="Ficha de personagem digital para o sistema de RPG Tabula Rasa. Funciona offline, pode ser instalada como app.">
+
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --panel: #161616;
+    --ink: #e8e8e8;
+    --ink-dim: #8a8a8a;
+    --gold: #b8874f;
+    --gold-bright: #d9a866;
+    --gold-rgb: 184, 135, 79;
+    --line: #2a2a2a;
+    --positive: #8fae7c;
+  }
+
+  /* Mesmas 5 paletas do ficha.html, escolhidas pelo mesmo seletor (canto
+     superior direito) e guardadas na mesma chave do localStorage — assim
+     a cor escolhida aqui já aparece certa ao abrir a Ficha. */
+  body[data-theme="escuro"] {
+    --bg: #0a0a0a;
+    --panel: #161616;
+    --ink: #e8e8e8;
+    --ink-dim: #8a8a8a;
+    --gold: #b8874f;
+    --gold-bright: #d9a866;
+    --gold-rgb: 184, 135, 79;
+    --line: #2a2a2a;
+    --positive: #8fae7c;
+  }
+  body[data-theme="ferro"] {
+    --bg: #0d0f0f;
+    --panel: #181c1c;
+    --ink: #e4e9e8;
+    --ink-dim: #84908e;
+    --gold: #4f9c96;
+    --gold-bright: #6ec2ba;
+    --gold-rgb: 79, 156, 150;
+    --line: #293230;
+    --positive: #8fae7c;
+  }
+  body[data-theme="grimorio"] {
+    --bg: #140a0a;
+    --panel: #221212;
+    --ink: #ecdfd2;
+    --ink-dim: #9c8878;
+    --gold: #a8763a;
+    --gold-bright: #d69a52;
+    --gold-rgb: 168, 118, 58;
+    --line: #3a2420;
+    --positive: #8fae7c;
+  }
+  body[data-theme="arcano"] {
+    --bg: #0a0d16;
+    --panel: #161c2b;
+    --ink: #e6e9f0;
+    --ink-dim: #7d879e;
+    --gold: #7ea3c9;
+    --gold-bright: #a9c7e6;
+    --gold-rgb: 126, 163, 201;
+    --line: #28324a;
+    --positive: #7cae94;
+  }
+  body[data-theme="claro"] {
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --ink: #1a1a1a;
+    --ink-dim: #6b6b6b;
+    --gold: #9c6b32;
+    --gold-bright: #7a4f1f;
+    --gold-rgb: 156, 107, 50;
+    --line: #dcdcd5;
+    --positive: #4f7a43;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(var(--gold-rgb), 0.08), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(var(--gold-rgb), 0.06), transparent 40%);
+    color: var(--ink);
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    min-height: 100vh;
+    padding: 32px 18px 60px;
+  }
+
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .emblema {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .emblema img { width: 100%; height: 100%; display: block; }
+
+  h1 {
+    font-family: 'Courier New', monospace;
+    font-size: 26px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin: 0 0 6px;
+  }
+
+  .rule {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 24px 0;
+  }
+
+  p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 18px;
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 12px;
+  }
+
+  .passos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .passos li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .passos li:last-child { margin-bottom: 0; }
+  .passo-num {
+    flex: 0 0 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    color: var(--gold-bright);
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .passo-texto { flex: 1 1 auto; min-width: 0; }
+
+  .plataforma + .plataforma { margin-top: 20px; }
+
+  .instrucoes-fallback-titulo {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 0 0 10px;
+    text-align: center;
+  }
+
+  .plataforma-seletor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .plataforma-btn {
+    font-family: 'Courier New', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.4px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-dim);
+    cursor: pointer;
+  }
+  .plataforma-btn.active {
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    background: rgba(var(--gold-rgb), 0.1);
+  }
+
+  .plataforma-passos-nota {
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.5;
+    margin: 10px 0 0;
+  }
+
+  .plataforma-titulo {
+    font-family: 'Courier New', monospace;
+    font-size: 11.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .nav-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 16px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .nav-card:active {
+    border-color: var(--gold);
+    background: rgba(var(--gold-rgb), 0.08);
+  }
+  .nav-card.principal {
+    border-color: var(--gold);
+    background: rgba(var(--gold-rgb), 0.1);
+  }
+
+  .nav-icone {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: rgba(var(--gold-rgb), 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-bright);
+  }
+  .nav-icone svg { width: 20px; height: 20px; }
+
+  .nav-texto { flex: 1; min-width: 0; }
+  .nav-titulo {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 3px;
+  }
+  .nav-desc {
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.4;
+  }
+
+  .nav-seta {
+    flex: 0 0 auto;
+    color: var(--ink-dim);
+    font-size: 18px;
+  }
+
+  /* ================= Menu lateral + Paleta de Cor ================= */
+  .hamburger-btn {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 50;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .hamburger-btn svg { width: 19px; height: 19px; }
+  .hamburger-btn:active { background: rgba(var(--gold-rgb), 0.12); }
+  .theme-corner-btn { left: auto; right: 14px; }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 6, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.2s ease;
+  }
+  .modal-overlay[hidden] { display: none; }
+
+  .modal-card {
+    background: var(--panel);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 22px 20px;
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+    transform: scale(0.94);
+    transition: transform 0.2s ease;
+  }
+  .modal-overlay.open .modal-card { transform: scale(1); }
+
+  .modal-text {
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    font-size: 19px;
+    color: var(--ink);
+    line-height: 1.4;
+    margin: 0 0 18px;
+  }
+
+  .detalhe-toolbar {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .icon-btn-detalhe {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    min-width: 0;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  .icon-btn-detalhe svg { width: 15px; height: 15px; }
+  .icon-btn-detalhe:active { transform: scale(0.9); }
+  .icon-btn-detalhe.close:active {
+    border-color: var(--ink-dim);
+    background: rgba(var(--gold-rgb), 0.08);
+  }
+
+  .side-menu-overlay { justify-content: flex-start; padding: 0; }
+  .side-menu {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    width: 78%;
+    max-width: 300px;
+    height: 100%;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    overflow-y: auto;
+  }
+  .side-menu-overlay.open .side-menu { transform: translateX(0); }
+
+  .side-menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .side-menu-title {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .side-menu-item {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    text-transform: none;
+    padding: 12px 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    font-size: 14px;
+    letter-spacing: normal;
+    text-decoration: none;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .side-menu-item svg { width: 18px; height: 18px; flex: 0 0 18px; color: var(--gold-bright); }
+  .side-menu-item:active {
+    background: rgba(var(--gold-rgb), 0.1);
+    border-color: var(--line);
+  }
+
+  .theme-secao-label {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 0 2px 6px;
+  }
+  .theme-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .theme-btn {
+    flex: 1 1 30%;
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 9px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-dim);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .theme-btn.active {
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    background: rgba(var(--gold-rgb), 0.1);
+  }
+
+</style>
+</head>
+<body data-theme="escuro">
+
+<button type="button" id="menu-btn" class="hamburger-btn" aria-label="Abrir menu">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="3" y1="6" x2="21" y2="6"></line>
+    <line x1="3" y1="12" x2="21" y2="12"></line>
+    <line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</button>
+
+<button type="button" id="theme-menu-btn" class="hamburger-btn theme-corner-btn" aria-label="Trocar paleta de cor">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="13.5" cy="6.5" r="0.5" fill="currentColor"></circle>
+    <circle cx="17.5" cy="10.5" r="0.5" fill="currentColor"></circle>
+    <circle cx="8.5" cy="7.5" r="0.5" fill="currentColor"></circle>
+    <circle cx="6.5" cy="12.5" r="0.5" fill="currentColor"></circle>
+    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c0.926 0 1.648-0.746 1.648-1.688 0-0.437-0.18-0.835-0.437-1.125-0.29-0.289-0.438-0.652-0.438-1.125 0-0.937 0.723-1.688 1.687-1.688h1.813C19.66 16.375 22 14.062 22 11 22 6.463 17.5 2 12 2z"></path>
+  </svg>
+</button>
+
+<div class="modal-overlay side-menu-overlay" id="side-menu-overlay" hidden>
+  <nav class="side-menu" id="side-menu">
+    <div class="side-menu-header">
+      <span class="side-menu-title">Tabula Rasa</span>
+      <button type="button" id="fechar-side-menu" class="icon-btn-detalhe close" aria-label="Fechar menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <a href="./ficha.html#fichas" class="side-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      Fichas
+    </a>
+    <a href="./ficha.html#notas" class="side-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <line x1="10" y1="9" x2="8" y2="9"></line>
+      </svg>
+      Anotações
+    </a>
+    <a href="./ficha.html#regras" class="side-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+      </svg>
+      Regras
+    </a>
+    <a href="./ficha.html#salvar-app" class="side-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+        <polyline points="7 3 7 8 15 8"></polyline>
+      </svg>
+      Salvar App
+    </a>
+    <a href="./ficha.html#tutorial" class="side-menu-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4"></path>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      Tutorial: Criar Ficha
+    </a>
+  </nav>
+</div>
+
+<div class="modal-overlay" id="theme-overlay" hidden>
+  <div class="modal-card">
+    <div class="detalhe-toolbar">
+      <button type="button" id="fechar-theme-overlay" class="icon-btn-detalhe close" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <p class="modal-text">Paleta de Cor</p>
+    <div class="theme-switcher" id="theme-switcher">
+      <button type="button" class="theme-btn" data-theme-choice="claro">Claro</button>
+      <button type="button" class="theme-btn" data-theme-choice="escuro">Escuro</button>
+      <button type="button" class="theme-btn" data-theme-choice="ferro">Ferro</button>
+      <button type="button" class="theme-btn" data-theme-choice="grimorio">Grimório</button>
+      <button type="button" class="theme-btn" data-theme-choice="arcano">Arcano</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <div class="emblema"><img src="./icon-512.png" alt=""></div>
+    <h1>A Tabula Rasa</h1>
+  </header>
+
+  <div class="rule"></div>
+
+  <div class="card">
+    <h2>Instale como um app</h2>
+
+    <div class="plataforma-seletor" id="plataforma-seletor">
+      <button type="button" class="plataforma-btn active" data-plataforma="iphone">iPhone/iPad</button>
+      <button type="button" class="plataforma-btn" data-plataforma="android">Android</button>
+      <button type="button" class="plataforma-btn" data-plataforma="windows">Windows</button>
+      <button type="button" class="plataforma-btn" data-plataforma="mac">Mac</button>
+      <button type="button" class="plataforma-btn" data-plataforma="firefox">Firefox</button>
+    </div>
+
+    <div class="plataforma" data-plataforma-conteudo="iphone">
+      <div class="plataforma-titulo">iPhone/iPad · Safari</div>
+      <ol class="passos">
+        <li><span class="passo-num">1</span><span class="passo-texto">Abra a Ficha pelo Safari.</span></li>
+        <li><span class="passo-num">2</span><span class="passo-texto">Toque em <strong>Compartilhar</strong> (⬆️).</span></li>
+        <li><span class="passo-num">3</span><span class="passo-texto">Escolha <strong>Adicionar à Tela de Início</strong>.</span></li>
+        <li><span class="passo-num">4</span><span class="passo-texto">Toque em <strong>Adicionar</strong>, no canto superior direito.</span></li>
+      </ol>
+    </div>
+
+    <div class="plataforma" data-plataforma-conteudo="android" hidden>
+      <div class="plataforma-titulo">Android · Chrome</div>
+      <ol class="passos">
+        <li><span class="passo-num">1</span><span class="passo-texto">Abra a Ficha pelo Chrome.</span></li>
+        <li><span class="passo-num">2</span><span class="passo-texto">Toque no menu (⋮), no canto superior direito.</span></li>
+        <li><span class="passo-num">3</span><span class="passo-texto">Escolha <strong>Instalar app</strong> (ou <strong>Adicionar à tela inicial</strong>, em versões mais antigas do Chrome).</span></li>
+        <li><span class="passo-num">4</span><span class="passo-texto">Toque em <strong>Instalar</strong> pra confirmar.</span></li>
+      </ol>
+    </div>
+
+    <div class="plataforma" data-plataforma-conteudo="windows" hidden>
+      <div class="plataforma-titulo">Windows · Chrome ou Edge</div>
+      <ol class="passos">
+        <li><span class="passo-num">1</span><span class="passo-texto">Abra a Ficha pelo Chrome ou Edge.</span></li>
+        <li><span class="passo-num">2</span><span class="passo-texto">Clique no ícone de instalação na barra de endereço (um monitor com uma seta, ou um "+" dentro de um círculo).</span></li>
+        <li><span class="passo-num">3</span><span class="passo-texto">Clique em <strong>Instalar</strong>.</span></li>
+      </ol>
+      <p class="plataforma-passos-nota">Se o ícone não aparecer, abra o menu (⋮ no Chrome, "..." no Edge) e procure por "Instalar [nome do site]..." ou a seção "Apps".</p>
+    </div>
+
+    <div class="plataforma" data-plataforma-conteudo="mac" hidden>
+      <div class="plataforma-titulo">Mac · Safari</div>
+      <ol class="passos">
+        <li><span class="passo-num">1</span><span class="passo-texto">Abra a Ficha pelo Safari (macOS Sonoma ou mais recente).</span></li>
+        <li><span class="passo-num">2</span><span class="passo-texto">No menu <strong>Arquivo</strong>, no topo da tela, escolha <strong>Adicionar ao Dock...</strong></span></li>
+        <li><span class="passo-num">3</span><span class="passo-texto">Clique em <strong>Adicionar</strong>.</span></li>
+      </ol>
+      <p class="plataforma-passos-nota">Em versões mais antigas do macOS, o Chrome ou Edge no Mac também instalam pelo ícone na barra de endereço, do mesmo jeito que no Windows.</p>
+    </div>
+
+    <div class="plataforma" data-plataforma-conteudo="firefox" hidden>
+      <div class="plataforma-titulo">Firefox</div>
+      <ol class="passos">
+        <li><span class="passo-num">1</span><span class="passo-texto">No celular (Android), abra a Ficha pelo Firefox, toque no menu (⋮) e escolha <strong>Instalar</strong> ou <strong>Adicionar à tela inicial</strong>.</span></li>
+        <li><span class="passo-num">2</span><span class="passo-texto">No computador, o Firefox ainda não instala apps do mesmo jeito que o Chrome/Edge.</span></li>
+      </ol>
+      <p class="plataforma-passos-nota">No computador, a alternativa é fixar a aba (botão direito na aba → "Fixar aba") ou abrir a Ficha uma vez pelo Chrome/Edge só pra instalar.</p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2 style="text-align: center; margin-bottom: 14px;">Comece por aqui</h2>
+
+  <div class="nav-grid">
+
+    <a class="nav-card principal" href="./ficha.html">
+      <div class="nav-icone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <path d="M14 2v6h6"></path>
+          <line x1="9" y1="13" x2="15" y2="13"></line>
+          <line x1="9" y1="17" x2="15" y2="17"></line>
+        </svg>
+      </div>
+      <div class="nav-texto">
+        <div class="nav-titulo">Abrir a Ficha</div>
+        <div class="nav-desc">Cria um personagem novo ou continua de onde parou.</div>
+      </div>
+      <div class="nav-seta">→</div>
+    </a>
+
+    <a class="nav-card" href="./ficha.html#fichas">
+      <div class="nav-icone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+      <div class="nav-texto">
+        <div class="nav-titulo">Minhas Fichas</div>
+        <div class="nav-desc">Veja e troque entre todos os personagens já salvos neste aparelho.</div>
+      </div>
+      <div class="nav-seta">→</div>
+    </a>
+
+    <a class="nav-card" href="./ficha.html#regras">
+      <div class="nav-icone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+      </div>
+      <div class="nav-texto">
+        <div class="nav-titulo">Regras Resumidas</div>
+        <div class="nav-desc">Testes, combate, cartas e equipamentos — pra consultar durante o jogo.</div>
+      </div>
+      <div class="nav-seta">→</div>
+    </a>
+
+  </div>
+
+</div>
+
+<script>
+  (function () {
+    // --- Overlay genérico: usa opacidade/visibilidade (não [hidden]) pra
+    // controlar quando aparece, exatamente como no ficha.html. ---
+    function openOverlay(overlay) {
+      overlay.hidden = false;
+      requestAnimationFrame(() => overlay.classList.add('open'));
+    }
+    function closeOverlay(overlay, delay = 200) {
+      overlay.classList.remove('open');
+      setTimeout(() => { overlay.hidden = true; }, delay);
+    }
+    function closeOnBackdropClick(overlay) {
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) closeOverlay(overlay); });
+    }
+
+    // --- Menu lateral ---
+    const sideMenuOverlay = document.getElementById('side-menu-overlay');
+    document.getElementById('menu-btn').addEventListener('click', () => openOverlay(sideMenuOverlay));
+    document.getElementById('fechar-side-menu').addEventListener('click', () => closeOverlay(sideMenuOverlay));
+    closeOnBackdropClick(sideMenuOverlay);
+
+    // --- Paleta de Cor: mesma chave do localStorage usada no ficha.html,
+    // então a cor escolhida aqui já aparece certa ao abrir a Ficha. ---
+    const THEME_KEY = 'ficha_rpg_tema';
+    const themeOverlay = document.getElementById('theme-overlay');
+
+    function applyTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      document.querySelectorAll('#theme-switcher .theme-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.themeChoice === theme);
+      });
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* ignora */ }
+    }
+
+    document.querySelectorAll('#theme-switcher .theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.themeChoice);
+        closeOverlay(themeOverlay);
+      });
+    });
+
+    let temaSalvo = 'escuro';
+    try { temaSalvo = localStorage.getItem(THEME_KEY) || 'escuro'; } catch (e) { /* ignora */ }
+    applyTheme(temaSalvo);
+
+    document.getElementById('theme-menu-btn').addEventListener('click', () => openOverlay(themeOverlay));
+    document.getElementById('fechar-theme-overlay').addEventListener('click', () => closeOverlay(themeOverlay));
+    closeOnBackdropClick(themeOverlay);
+
+    // Seletor de plataforma: mostra o passo a passo de um navegador por vez.
+    const seletor = document.getElementById('plataforma-seletor');
+    seletor.addEventListener('click', (e) => {
+      const btn = e.target.closest('.plataforma-btn');
+      if (!btn) return;
+      const escolhida = btn.dataset.plataforma;
+
+      seletor.querySelectorAll('.plataforma-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('[data-plataforma-conteudo]').forEach(bloco => {
+        bloco.hidden = bloco.dataset.plataformaConteudo !== escolhida;
+      });
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => { /* sem SW, o app comum continua funcionando */ });
+    }
+  })();
+</script>
+</body>
+</html>
